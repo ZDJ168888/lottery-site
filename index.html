@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>玄机选号 · 生肖八字星座推演双色球</title>
+<style>
+:root{
+  --gold:#e8c766;
+  --gold-dim:#a8913f;
+  --red:#e63946;
+  --blue:#3a86ff;
+  --text:#ece7f5;
+  --muted:#9a92ad;
+  --line:rgba(232,199,102,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:#0a0612;
+  color:var(--text);
+  min-height:100vh;
+  padding:36px 16px 60px;
+  position:relative;
+  overflow-x:hidden;
+  line-height:1.6;
+}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(900px 600px at 12% -8%, rgba(120,60,200,.24), transparent 62%),
+    radial-gradient(820px 520px at 92% -4%, rgba(200,140,40,.16), transparent 60%),
+    radial-gradient(760px 720px at 50% 112%, rgba(50,90,210,.14), transparent 62%);
+}
+body::after{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.45;
+  background-image:
+    radial-gradient(1px 1px at 20px 30px, rgba(255,255,255,.7), transparent),
+    radial-gradient(1px 1px at 130px 90px, rgba(255,255,255,.45), transparent),
+    radial-gradient(1px 1px at 70px 160px, rgba(255,255,255,.55), transparent),
+    radial-gradient(1px 1px at 190px 40px, rgba(255,255,255,.35), transparent),
+    radial-gradient(1px 1px at 240px 170px, rgba(255,255,255,.5), transparent);
+  background-size:260px 220px;
+  background-repeat:repeat;
+}
+.wrap{max-width:780px;margin:0 auto;position:relative;z-index:1}
+
+/* ---------- 头部 ---------- */
+.hero{text-align:center;margin-bottom:34px}
+.hero-badge{
+  display:inline-block;
+  font-size:12px;letter-spacing:.5em;text-indent:.5em;
+  color:var(--gold);
+  border:1px solid var(--line);
+  padding:5px 14px 5px 18px;
+  border-radius:999px;
+  margin-bottom:16px;
+  background:rgba(232,199,102,.06);
+}
+.hero h1{
+  font-family:"Songti SC","STSong",Georgia,serif;
+  font-size:clamp(26px,6vw,38px);
+  font-weight:700;
+  letter-spacing:.08em;
+  background:linear-gradient(180deg,#fff8e1,#e8c766 55%,#a8913f);
+  -webkit-background-clip:text;background-clip:text;
+  color:transparent;
+  margin-bottom:10px;
+}
+.hero p{color:var(--muted);font-size:14px;letter-spacing:.04em}
+
+/* ---------- 面板 ---------- */
+.panel{
+  background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:24px;
+  margin-bottom:20px;
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  box-shadow:0 20px 50px -30px rgba(0,0,0,.9);
+  animation:fadeUp .45s ease both;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ---------- 表单 ---------- */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px}
+@media(max-width:560px){.form-grid{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:8px}
+.field label{font-size:13px;color:var(--muted);letter-spacing:.06em}
+.field label b{color:var(--gold);font-weight:600}
+input[type=date],input[type=time],select{
+  width:100%;
+  padding:12px 14px;
+  border-radius:11px;
+  border:1px solid rgba(255,255,255,.12);
+  background:rgba(255,255,255,.05);
+  color:var(--text);
+  font-size:15px;
+  font-family:inherit;
+  color-scheme:dark;
+  outline:none;
+  transition:.18s;
+}
+input[type=date]:focus,input[type=time]:focus,select:focus{
+  border-color:rgba(232,199,102,.55);
+  background:rgba(232,199,102,.07);
+}
+input:disabled,select:disabled{opacity:.4}
+.check-row{display:flex;align-items:center;gap:9px;font-size:13.5px;color:var(--muted);cursor:pointer;user-select:none}
+.check-row input{width:16px;height:16px;accent-color:var(--gold);cursor:pointer}
+.check-row:hover{color:var(--text)}
+
+.btn{
+  width:100%;padding:15px;border:none;border-radius:12px;
+  background:linear-gradient(135deg,#f2d888,#e8c766 40%,#bb9337);
+  color:#1a1204;font-size:16px;font-weight:800;
+  letter-spacing:.28em;text-indent:.28em;
+  font-family:inherit;cursor:pointer;transition:.22s;
+  box-shadow:0 8px 24px -10px rgba(232,199,102,.7);
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 14px 30px -10px rgba(232,199,102,.85)}
+.btn:active{transform:translateY(0)}
+.btn.ghost{
+  background:transparent;color:var(--gold);
+  border:1px solid rgba(232,199,102,.4);
+  box-shadow:none;letter-spacing:.12em;text-indent:.12em;
+  font-weight:600;font-size:14px;padding:12px;
+}
+.btn.ghost:hover{background:rgba(232,199,102,.09);transform:none}
+
+/* ---------- 命理档案 ---------- */
+h2.sec-title{
+  font-family:"Songti SC","STSong",Georgia,serif;
+  font-size:17px;letter-spacing:.2em;color:var(--gold);
+  margin-bottom:18px;display:flex;align-items:center;gap:12px;font-weight:600;
+}
+h2.sec-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+
+.info-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+@media(max-width:560px){.info-grid{grid-template-columns:repeat(2,1fr)}}
+.info-item{
+  background:rgba(255,255,255,.035);
+  border:1px solid rgba(255,255,255,.07);
+  border-radius:12px;padding:12px 8px;text-align:center;
+}
+.info-item span{display:block;font-size:11px;color:var(--muted);letter-spacing:.12em;margin-bottom:6px}
+.info-item b{font-size:17px;font-weight:700;color:#fff;font-family:"Songti SC",Georgia,serif;letter-spacing:.05em}
+
+.pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:22px}
+.pillar{
+  border:1px solid var(--line);border-radius:13px;
+  padding:14px 6px;text-align:center;
+  background:linear-gradient(180deg,rgba(232,199,102,.09),rgba(232,199,102,.015));
+}
+.pillar .lbl{font-size:11px;color:var(--muted);letter-spacing:.18em;margin-bottom:8px}
+.pillar .gz{font-family:"Songti SC","STSong",Georgia,serif;font-size:24px;font-weight:700;color:#fff8e1;letter-spacing:.06em}
+.pillar .gz em{font-style:normal;color:var(--gold)}
+
+.wx-list{display:flex;flex-direction:column;gap:9px}
+.wx-row{display:flex;align-items:center;gap:12px;font-size:13px}
+.wx-row .nm{width:22px;text-align:center;font-family:"Songti SC",Georgia,serif;font-size:15px;font-weight:700}
+.wx-bar{flex:1;height:7px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+.wx-bar i{display:block;height:100%;border-radius:99px;transition:width .7s cubic-bezier(.2,.8,.3,1)}
+.wx-row .ct{width:34px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;font-size:12.5px}
+
+/* ---------- 号码 ---------- */
+.ticket{
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:14px;
+  padding:16px;
+  margin-bottom:14px;
+  background:linear-gradient(135deg,rgba(255,255,255,.04),rgba(255,255,255,.012));
+  animation:fadeUp .4s ease both;
+}
+.ticket:last-child{margin-bottom:0}
+.ticket-head{
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:11.5px;color:var(--muted);letter-spacing:.16em;margin-bottom:14px;
+}
+.ticket-head .idx{color:var(--gold);font-weight:700}
+.balls{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.ball{
+  width:46px;height:46px;border-radius:50%;
+  display:grid;place-items:center;
+  font-weight:800;font-size:17.5px;
+  font-variant-numeric:tabular-nums;
+  color:#fff;
+  animation:pop .4s cubic-bezier(.34,1.56,.64,1) backwards;
+  position:relative;
+}
+@keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+.ball.red{
+  background:radial-gradient(circle at 32% 26%,#ff7b7b,#e63946 45%,#9d0208 100%);
+  box-shadow:0 5px 16px -4px rgba(230,57,70,.6),inset 0 -4px 9px rgba(0,0,0,.35),inset 0 3px 7px rgba(255,255,255,.4);
+}
+.ball.blue{
+  background:radial-gradient(circle at 32% 26%,#7fb8ff,#3a86ff 45%,#1d3fa8 100%);
+  box-shadow:0 5px 16px -4px rgba(58,134,255,.6),inset 0 -4px 9px rgba(0,0,0,.35),inset 0 3px 7px rgba(255,255,255,.4);
+}
+.ball.lucky::after{
+  content:'';position:absolute;inset:-4px;border-radius:50%;
+  border:1px solid rgba(232,199,102,.75);
+  animation:halo 2.4s ease-in-out infinite;
+}
+@keyframes halo{0%,100%{opacity:.25;transform:scale(1)}50%{opacity:.9;transform:scale(1.08)}}
+.sep{color:var(--muted);font-size:18px;font-weight:300;padding:0 2px}
+
+.ticket-meta{
+  display:flex;flex-wrap:wrap;gap:6px 14px;
+  margin-top:14px;padding-top:12px;
+  border-top:1px dashed rgba(255,255,255,.08);
+  font-size:12px;color:var(--muted);
+}
+.ticket-meta span b{color:#cfc6e4;font-weight:600;font-variant-numeric:tabular-nums}
+.src-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tag{
+  font-size:11px;padding:3px 9px;border-radius:99px;
+  border:1px solid currentColor;opacity:.9;
+  letter-spacing:.04em;white-space:nowrap;
+}
+
+/* ---------- 底部 ---------- */
+.disclaimer{
+  margin-top:32px;padding:18px 20px;
+  border-radius:14px;
+  border:1px solid rgba(255,255,255,.08);
+  background:rgba(255,255,255,.02);
+  font-size:12.5px;color:var(--muted);line-height:1.85;
+  text-align:center;
+}
+.disclaimer strong{color:#d9d2ea}
+.hidden{display:none}
+.toast{
+  position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);
+  background:rgba(232,199,102,.96);color:#1a1204;
+  padding:10px 22px;border-radius:99px;font-size:13.5px;font-weight:700;
+  opacity:0;pointer-events:none;transition:.3s;z-index:99;
+  letter-spacing:.06em;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-badge">玄 机 推 演</div>
+    <h1>生肖 · 八字 · 星座 选号</h1>
+    <p>输入你的出生信息，推演一组属于你的双色球号码</p>
+  </header>
+
+  <form class="panel" id="form" autocomplete="off">
+    <div class="form-grid">
+      <div class="field">
+        <label>出生日期 <b>（公历）</b></label>
+        <input type="date" id="birthdate" min="1901-01-01" required>
+      </div>
+      <div class="field">
+        <label>出生时间 <b>（24 小时制）</b></label>
+        <input type="time" id="birthtime" value="12:00">
+      </div>
+      <div class="field">
+        <label>生成组数</label>
+        <select id="groups">
+          <option value="1">1 组</option>
+          <option value="2">2 组</option>
+          <option value="3" selected>3 组</option>
+          <option value="4">4 组</option>
+          <option value="5">5 组</option>
+        </select>
+      </div>
+      <div class="field" style="justify-content:flex-end">
+        <label class="check-row">
+          <input type="checkbox" id="nohour"> 不知道出生时辰（按午时推算）
+        </label>
+      </div>
+    </div>
+    <button type="submit" class="btn">开 始 推 演</button>
+  </form>
+
+  <section id="result" class="hidden"></section>
+
+  <footer class="disclaimer">
+    <strong>温馨提示</strong><br>
+    本工具依据传统干支历与生肖星座符号进行数字演绎，结果仅供娱乐。<br>
+    双色球开奖完全随机，任何方法都无法预测中奖号码。<br>
+    请理性购彩，量力而行，未满 18 周岁不得购买彩票。
+  </footer>
+</div>
+
+<div class="toast" id="toast">已复制</div>
+
+<script>
+/* ========================================================
+   基础常量
+   ======================================================== */
+const GAN  = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+const ZHI  = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+const ANIMAL = ['鼠','牛','虎','兔','龙','蛇','马','羊','猴','鸡','狗','猪'];
+const GAN_WX = ['木','木','火','火','土','土','金','金','水','水'];
+const ZHI_WX = ['水','土','木','木','土','火','火','土','金','金','土','水'];
+
+/* 河图五行数（尾数） */
+const WX_HETU = {
+  '木':[3,8,13,18,23,28,33],
+  '火':[2,7,12,17,22,27,32],
+  '土':[5,10,15,20,25,30],
+  '金':[4,9,14,19,24,29],
+  '水':[1,6,11,16,21,26,31]
+};
+const WX_ORDER = ['木','火','土','金','水'];
+const WX_COLOR = {'木':'#4ade80','火':'#f87171','土':'#fbbf24','金':'#cbd5e1','水':'#60a5fa'};
+
+/* 星座对应号码 */
+const ZODIAC_NUMS = {
+  '摩羯座':[10,13,28], '水瓶座':[11,14,29], '双鱼座':[12,15,30],
+  '白羊座':[1,9,21],   '金牛座':[2,6,14],   '双子座':[3,5,18],
+  '巨蟹座':[4,7,16],   '狮子座':[5,8,19],   '处女座':[6,9,23],
+  '天秤座':[7,10,24],  '天蝎座':[8,11,25],  '射手座':[9,12,27]
+};
+
+/* ========================================================
+   工具函数
+   ======================================================== */
+function hashStr(s){
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++){
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function mulberry32(a){
+  return function(){
+    a |= 0;
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/* 加权不放回抽样 */
+function pickBalls(weights, count, rnd){
+  const w = weights.slice();
+  const picked = [];
+  for (let i = 0; i < count; i++){
+    let total = 0;
+    for (let j = 0; j < w.length; j++) total += w[j];
+    let r = rnd() * total;
+    let idx = -1;
+    for (let j = 0; j < w.length; j++){
+      r -= w[j];
+      if (r <= 0){ idx = j; break; }
+    }
+    if (idx < 0){
+      for (let j = w.length - 1; j >= 0; j--){
+        if (w[j] > 0){ idx = j; break; }
+      }
+    }
+    picked.push(idx + 1);
+    w[idx] = 0;
+  }
+  return picked;
+}
+
+function getZodiac(m, d){
+  const v = m * 100 + d;
+  if (v >= 1222 || v <= 119) return '摩羯座';
+  if (v <= 218) return '水瓶座';
+  if (v <= 320) return '双鱼座';
+  if (v <= 419) return '白羊座';
+  if (v <= 520) return '金牛座';
+  if (v <= 621) return '双子座';
+  if (v <= 722) return '巨蟹座';
+  if (v <= 822) return '狮子座';
+  if (v <= 922) return '处女座';
+  if (v <= 1023) return '天秤座';
+  if (v <= 1122) return '天蝎座';
+  return '射手座';
+}
+
+/* ========================================================
+   八字推算（简化版 · 以节气近似日划分月柱）
+   ======================================================== */
+/* 各月节气近似日：小寒6 立春4 惊蛰6 清明5 立夏6 芒种6
+   小暑7 立秋8 白露8 寒露8 立冬7 大雪7 */
+const JIEQI_DAY = [6, 4, 6, 5, 6, 6, 7, 8, 8, 8, 7, 7];
+
+function calcBazi(y, m, d, hh){
+  /* ---- 年柱（以立春 2/4 为界） ---- */
+  let ny = y;
+  if (m < 2 || (m === 2 && d < 4)) ny = y - 1;
+  const yGan = ((ny - 4) % 10 + 10) % 10;
+  const yZhi = ((ny - 4) % 12 + 12) % 12;
+
+  /* ---- 月柱 ---- */
+  let mZhi = m % 12;
+  if (d < JIEQI_DAY[m - 1]) mZhi = (m - 1 + 12) % 12;
+  const firstMonthGan = ((yGan % 5) * 2 + 2) % 10;       // 正月（寅月）天干
+  const monthOrder = (mZhi - 2 + 12) % 12;               // 从寅月起算的月序
+  const mGan = (firstMonthGan + monthOrder) % 10;
+
+  /* ---- 日柱（1900-01-01 为甲戌日） ---- */
+  const base   = Date.UTC(1900, 0, 1);
+  const target = Date.UTC(y, m - 1, d);
+  const diff   = Math.round((target - base) / 86400000);
+  const dGan = ((diff % 10) + 10) % 10;
+  const dZhi = ((diff + 10) % 12 + 12) % 12;
+
+  /* ---- 时柱 ---- */
+  const hZhi = Math.floor((hh + 1) / 2) % 12;
+  const hGan = ((dGan % 5) * 2 + hZhi) % 10;
+
+  /* ---- 五行统计 ---- */
+  const counts = {'木':0,'火':0,'土':0,'金':0,'水':0};
+  [yGan, mGan, dGan, hGan].forEach(g => counts[GAN_WX[g]]++);
+  [yZhi, mZhi, dZhi, hZhi].forEach(z => counts[ZHI_WX[z]]++);
+
+  let weakWx = WX_ORDER[0], minC = Infinity;
+  for (const wx of WX_ORDER){
+    if (counts[wx] < minC){ minC = counts[wx]; weakWx = wx; }
+  }
+  let strongWx = WX_ORDER[0], maxC = -1;
+  for (const wx of WX_ORDER){
+    if (counts[wx] > maxC){ maxC = counts[wx]; strongWx = wx; }
+  }
+
+  return {
+    y, m, d, hh,
+    yGan, yZhi, mGan, mZhi, dGan, dZhi, hGan, hZhi,
+    animal: ANIMAL[yZhi],
+    zodiac: getZodiac(m, d),
+    counts, weakWx, strongWx
+  };
+}
+
+/* ========================================================
+   号码来源构建
+   ======================================================== */
+function buildSources(a){
+  const src = [];
+
+  /* 1. 生肖（地支序数） */
+  const animalNums = [a.yZhi + 1, a.yZhi + 13, a.yZhi + 25].filter(n => n <= 33);
+  src.push({ key:'animal', name:'生肖·' + a.animal, color:'#f4b942', nums: animalNums, w: 2 });
+
+  /* 2. 日主天干 */
+  const dayGanNums = [a.dGan + 1, a.dGan + 11, a.dGan + 21].filter(n => n <= 33);
+  src.push({ key:'daygan', name:'日主·' + GAN[a.dGan], color:'#7ee0c0', nums: dayGanNums, w: 2 });
+
+  /* 3. 日主五行（河图数） */
+  const mainWx = GAN_WX[a.dGan];
+  src.push({ key:'mainwx', name:'五行·' + mainWx, color:'#8fb8ff', nums: WX_HETU[mainWx], w: 3 });
+
+  /* 4. 补益五行（全局最弱） */
+  if (a.weakWx !== mainWx){
+    src.push({ key:'weakwx', name:'补' + a.weakWx, color:'#c9a7ff', nums: WX_HETU[a.weakWx], w: 1.5 });
+  }
+
+  /* 5. 星座 */
+  src.push({ key:'zodiac', name: a.zodiac, color:'#ffa8c5', nums: ZODIAC_NUMS[a.zodiac], w: 1.5 });
+
+  /* 6. 时柱地支 */
+  const hourNums = [a.hZhi + 1, a.hZhi + 13].filter(n => n <= 33);
+  src.push({ key:'hour', name:'时辰·' + ZHI[a.hZhi] + '时', color:'#9dd6ff', nums: hourNums, w: 1 });
+
+  return src;
+}
+
+function buildRedWeights(sources){
+  const w = new Array(33).fill(1);
+  for (const s of sources){
+    for (const n of s.nums){
+      if (n >= 1 && n <= 33) w[n - 1] += s.w;
+    }
+  }
+  return w;
+}
+
+function buildBlueWeights(sources){
+  const w = new Array(16).fill(1);
+  for (const s of sources){
+    for (const n of s.nums){
+      const b = ((n - 1) % 16) + 1;
+      w[b - 1] += s.w * 0.5;
+    }
+  }
+  return w;
+}
+
+function hitSources(sources, n){
+  return sources.filter(s => s.nums.indexOf(n) !== -1);
+}
+
+/* ========================================================
+   渲染
+   ======================================================== */
+const el = id => document.getElementById(id);
+let current = null;
+
+function pad2(n){ return String(n).padStart(2, '0'); }
+
+function render(){
+  const a = calcBazi(current.y, current.m, current.d, current.hh);
+  const sources = buildSources(a);
+  const redW  = buildRedWeights(sources);
+  const blueW = buildBlueWeights(sources);
+
+  const seedBase = hashStr(
+    `${current.y}-${current.m}-${current.d}-${current.hh}-${current.noHour}`
+  );
+
+  /* ---- 生成号码 ---- */
+  const tickets = [];
+  for (let g = 0; g < current.groups; g++){
+    const seed = (seedBase + g * 0x9E3779B1 + current.nonce * 0x85EBCA6B) >>> 0;
+    const rnd = mulberry32(seed);
+    const reds = pickBalls(redW, 6, rnd).sort((x, y) => x - y);
+    const blue = pickBalls(blueW, 1, rnd)[0];
+    tickets.push({ reds, blue });
+  }
+
+  /* ---- 命理档案 ---- */
+  const pillars = [
+    { label:'年柱', g:a.yGan, z:a.yZhi },
+    { label:'月柱', g:a.mGan, z:a.mZhi },
+    { label:'日柱', g:a.dGan, z:a.dZhi },
+    { label:'时柱', g:a.hGan, z:a.hZhi }
+  ];
+
+  const wxMax = Math.max(...WX_ORDER.map(w => a.counts[w]), 1);
+  const wxHTML = WX_ORDER.map(wx => `
+    <div class="wx-row">
+      <span class="nm" style="color:${WX_COLOR[wx]}">${wx}</span>
+      <div class="wx-bar"><i style="width:${(a.counts[wx] / wxMax * 100).toFixed(1)}%;background:${WX_COLOR[wx]}"></i></div>
+      <span class="ct">${a.counts[wx]}</span>
+    </div>
+  `).join('');
+
+  /* ---- 号码卡片 ---- */
+  const ticketsHTML = tickets.map((t, i) => {
+    const sum = t.reds.reduce((x, y) => x + y, 0);
+    const odd = t.reds.filter(n => n % 2 === 1).length;
+    const z1 = t.reds.filter(n => n <= 11).length;
+    const z2 = t.reds.filter(n => n >= 12 && n <= 22).length;
+    const z3 = t.reds.filter(n => n >= 23).length;
+    const span = t.reds[5] - t.reds[0];
+
+    const ballsHTML = t.reds.map((n, k) => {
+      const hits = hitSources(sources, n);
+      const lucky = hits.length > 0 ? ' lucky' : '';
+      const tip = hits.length ? hits.map(h => h.name).join(' · ') : '随机落点';
+      return `<span class="ball red${lucky}" title="${tip}" style="animation-delay:${(i * 0.08 + k * 0.045).toFixed(2)}s">${pad2(n)}</span>`;
+    }).join('');
+
+    /* 命中的来源汇总 */
+    const used = [];
+    for (const n of t.reds){
+      for (const h of hitSources(sources, n)){
+        if (!used.some(u => u.key === h.key)) used.push(h);
+      }
+    }
+    const tagsHTML = used.length
+      ? `<div class="src-tags">${used.map(h =>
+          `<span class="tag" style="color:${h.color}">${h.name}</span>`).join('')}</div>`
+      : '';
+
+    return `
+      <div class="ticket" style="animation-delay:${(i * 0.07).toFixed(2)}s">
+        <div class="ticket-head">
+          <span class="idx">第 ${i + 1} 注</span>
+          <span>双色球</span>
+        </div>
+        <div class="balls">
+          ${ballsHTML}
+          <span class="sep">+</span>
+          <span class="ball blue" style="animation-delay:${(i * 0.08 + 0.34).toFixed(2)}s">${pad2(t.blue)}</span>
+        </div>
+        <div class="ticket-meta">
+          <span>和值 <b>${sum}</b></span>
+          <span>奇偶 <b>${odd}:${6 - odd}</b></span>
+          <span>三区 <b>${z1}:${z2}:${z3}</b></span>
+          <span>跨度 <b>${span}</b></span>
+        </div>
+        ${tagsHTML}
+      </div>
+    `;
+  }).join('');
+
+  el('result').innerHTML = `
+    <div class="panel">
+      <h2 class="sec-title">命 理 档 案</h2>
+      <div class="info-grid">
+        <div class="info-item"><span>生 肖</span><b>${a.animal}</b></div>
+        <div class="info-item"><span>星 座</span><b style="font-size:15px">${a.zodiac}</b></div>
+        <div class="info-item"><span>日 主</span><b>${GAN[a.dGan]}</b></div>
+        <div class="info-item"><span>五行最旺</span><b style="color:${WX_COLOR[a.strongWx]}">${a.strongWx}</b></div>
+      </div>
+      <div class="pillars">
+        ${pillars.map(p => `
+          <div class="pillar">
+            <div class="lbl">${p.label}</div>
+            <div class="gz"><em>${GAN[p.g]}</em>${ZHI[p.z]}</div>
+          </div>`).join('')}
+      </div>
+      <div class="wx-list">${wxHTML}</div>
+    </div>
+
+    <div class="panel">
+      <h2 class="sec-title">推 演 号 码</h2>
+      ${ticketsHTML}
+      <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn ghost" id="reroll" style="flex:1">换 一 组 推 演</button>
+        <button class="btn ghost" id="copy" style="flex:1">复 制 号 码</button>
+      </div>
+    </div>
+  `;
+
+  el('result').classList.remove('hidden');
+
+  /* ---- 绑定按钮 ---- */
+  el('reroll').addEventListener('click', () => {
+    current.nonce++;
+    render();
+    el('result').scrollIntoView({ behavior:'smooth', block:'start' });
+  });
+
+  el('copy').addEventListener('click', () => {
+    const txt = tickets.map((t, i) =>
+      `第${i + 1}注  ${t.reds.map(pad2).join(' ')}  +  ${pad2(t.blue)}`
+    ).join('\n');
+    navigator.clipboard.writeText(txt).then(showToast).catch(() => {
+      /* 兼容降级 */
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast();
+    });
+  });
+}
+
+let toastTimer;
+function showToast(){
+  const t = el('toast');
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 1600);
+}
+
+/* ========================================================
+   事件绑定
+   ======================================================== */
+const form = el('form');
+const nohour = el('nohour');
+const birthtime = el('birthtime');
+
+nohour.addEventListener('change', () => {
+  birthtime.disabled = nohour.checked;
+});
+
+form.addEventListener('submit', e => {
+  e.preventDefault();
+
+  const dateVal = el('birthdate').value;
+  if (!dateVal){
+    alert('请先选择出生日期');
+    return;
+  }
+
+  const [y, m, d] = dateVal.split('-').map(Number);
+
+  let hh = 12;
+  if (!nohour.checked){
+    const tv = birthtime.value || '12:00';
+    const parts = tv.split(':');
+    hh = parseInt(parts[0], 10) || 0;
+    const mm = parseInt(parts[1] || '0', 10);
+    /* 23:00 之后算次日子时，此处简化为同一日 */
+    if (mm >= 30 && hh === 23) hh = 23;
+  }
+
+  if (y < 1901){
+    alert('请选择 1901 年之后的日期');
+    return;
+  }
+
+  current = {
+    y, m, d, hh,
+    noHour: nohour.checked,
+    groups: parseInt(el('groups').value, 10),
+    nonce: 0
+  };
+
+  render();
+  el('result').scrollIntoView({ behavior:'smooth', block:'start' });
+});
+
+/* 默认日期：1995-06-15 */
+(function initDefault(){
+  const inp = el('birthdate');
+  if (!inp.value){
+    inp.value = '1995-06-15';
+  }
+  const today = new Date();
+  inp.max = `${today.getFullYear()}-${pad2(today.getMonth() + 1)}-${pad2(today.getDate())}`;
+})();
+</script>
+</body>
+</html>
